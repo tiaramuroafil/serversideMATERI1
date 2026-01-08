@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServerSide Academy | Belajar PHP & Environment</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-font { font-family: 'Fira Code', monospace; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4338ca; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#312e81',
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-dark-900 text-white hidden md:flex flex-col flex-shrink-0 transition-all duration-300" id="sidebar">
+        <div class="p-6 border-b border-gray-700 flex items-center gap-3">
+            <i class="ph-fill ph-code-block text-3xl text-brand-500"></i>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight">ServerSide</h1>
+                <p class="text-xs text-gray-400">Academy</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 px-3">
+                <li>
+                    <button onclick="showSection('intro')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-brand-600 text-white transition-colors" data-target="intro">
+                        <i class="ph ph-presentation-chart text-xl"></i>
+                        Pengenalan
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('environment')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:bg-dark-800 hover:text-white transition-colors" data-target="environment">
+                        <i class="ph ph-desktop-tower text-xl"></i>
+                        Environment (XAMPP/Laragon)
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('php-basic')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:bg-dark-800 hover:text-white transition-colors" data-target="php-basic">
+                        <i class="ph ph-file-php text-xl"></i>
+                        Dasar PHP
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('php-logic')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:bg-dark-800 hover:text-white transition-colors" data-target="php-logic">
+                        <i class="ph ph-function text-xl"></i>
+                        Logika PHP
+                    </button>
+                </li>
+                <li class="mt-6 pt-6 border-t border-gray-700">
+                    <p class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Evaluasi</p>
+                    <button onclick="showSection('quiz')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-yellow-400 hover:bg-yellow-400/10 transition-colors" data-target="quiz">
+                        <i class="ph ph-exam text-xl"></i>
+                        Kuis Materi
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center text-xs font-bold">U</div>
+                <div class="text-sm">
+                    <p class="font-medium">User Guest</p>
+                    <p class="text-xs text-gray-400">Student</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 left-0 w-full bg-dark-900 text-white z-50 flex justify-between items-center p-4">
+        <div class="flex items-center gap-2">
+            <i class="ph-fill ph-code-block text-2xl text-brand-500"></i>
+            <span class="font-bold">ServerSide Academy</span>
+        </div>
+        <button onclick="toggleMobileMenu()" class="text-white">
+            <i class="ph ph-list text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden" onclick="toggleMobileMenu()">
+        <div class="absolute right-0 top-0 h-full w-64 bg-dark-900 p-4" onclick="event.stopPropagation()">
+            <!-- Mobile nav items copied by JS or simplified structure -->
+            <ul class="space-y-2 mt-12" id="mobile-nav-list">
+                <!-- Populated by JS -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-gray-50 pt-16 md:pt-0 scroll-smooth">
+        <div class="max-w-4xl mx-auto p-6 md:p-10 space-y-8 pb-20">
+
+            <!-- SECTION: INTRO -->
+            <section id="intro" class="fade-in block">
+                <header class="mb-8">
+                    <span class="bg-brand-100 text-brand-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">Modul 1</span>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">Pengenalan Server-Side</h1>
+                    <p class="text-gray-600 mt-2 text-lg">Memahami bagaimana website bekerja di balik layar.</p>
+                </header>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="ph ph-desktop text-2xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl mb-2">Client-Side (Frontend)</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            Apa yang dilihat pengguna di browser. Kode (HTML/CSS/JS) dikirim ke komputer pengguna dan dijalankan di sana.
+                        </p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-brand-100 ring-2 ring-brand-500/20">
+                        <div class="w-12 h-12 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="ph ph-hard-drives text-2xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl mb-2">Server-Side (Backend)</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            Logika yang berjalan di komputer server (pusat). Mengolah data, mengakses database, dan memproses login sebelum mengirim hasil ke browser.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 font-semibold">
+                        Analogi Restoran
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-start gap-4">
+                            <span class="bg-green-100 text-green-700 font-bold px-2 py-1 rounded text-xs mt-1">CLIENT</span>
+                            <p class="text-sm text-gray-600"><strong>Pelanggan (Browser):</strong> Melihat menu dan memesan makanan.</p>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <span class="bg-brand-100 text-brand-700 font-bold px-2 py-1 rounded text-xs mt-1">SERVER</span>
+                            <p class="text-sm text-gray-600"><strong>Dapur & Koki (PHP/Server):</strong> Menerima pesanan, memasak bahan mentah (Database), dan menyajikan makanan jadi.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: ENVIRONMENT -->
+            <section id="environment" class="fade-in hidden">
+                <header class="mb-8">
+                    <span class="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">Modul 2</span>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">Local Environment</h1>
+                    <p class="text-gray-600 mt-2 text-lg">Mempersiapkan "Dapur" di komputer sendiri menggunakan XAMPP atau Laragon.</p>
+                </header>
+
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-8">
+                    <div class="flex items-center gap-3">
+                        <i class="ph-fill ph-warning text-amber-500 text-xl"></i>
+                        <p class="text-sm text-amber-800"><strong>Penting:</strong> PHP tidak bisa dijalankan langsung dengan klik 2x file HTML. Anda butuh Web Server (Apache/Nginx).</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- XAMPP vs Laragon Tabs -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex border-b border-gray-200">
+                            <button onclick="switchEnvTab('xampp')" id="tab-btn-xampp" class="flex-1 py-3 text-sm font-semibold text-brand-600 border-b-2 border-brand-600 bg-brand-50/50">XAMPP</button>
+                            <button onclick="switchEnvTab('laragon')" id="tab-btn-laragon" class="flex-1 py-3 text-sm font-semibold text-gray-500 hover:text-gray-700">Laragon (Modern)</button>
+                        </div>
+                        
+                        <!-- XAMPP Content -->
+                        <div id="content-xampp" class="p-6">
+                            <h3 class="font-bold text-lg mb-2">Tentang XAMPP</h3>
+                            <p class="text-sm text-gray-600 mb-4">Solusi klasik paling populer. XAMPP singkatan dari (X-OS, Apache, MySQL, PHP, Perl).</p>
+                            
+                            <ul class="space-y-3 text-sm text-gray-700">
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Folder kerja utama: <code class="bg-gray-100 px-1 py-0.5 rounded border">C:\xampp\htdocs</code></li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Control Panel: Harus manual klik "Start" pada Apache dan MySQL.</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Akses Browser: <code class="bg-gray-100 px-1 py-0.5 rounded border">http://localhost/nama_folder</code></li>
+                            </ul>
+                        </div>
+
+                        <!-- Laragon Content -->
+                        <div id="content-laragon" class="p-6 hidden">
+                            <h3 class="font-bold text-lg mb-2">Tentang Laragon</h3>
+                            <p class="text-sm text-gray-600 mb-4">Solusi modern yang lebih ringan, portabel, dan fitur "Pretty URL" otomatis.</p>
+                            
+                            <ul class="space-y-3 text-sm text-gray-700">
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Folder kerja utama: <code class="bg-gray-100 px-1 py-0.5 rounded border">C:\laragon\www</code></li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Kelebihan: Membuat Virtual Host otomatis.</li>
+                                <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Akses Browser: Jika folder bernama "sekolah", akses via <code class="bg-gray-100 px-1 py-0.5 rounded border">http://sekolah.test</code> (tidak perlu localhost).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Steps -->
+                    <div class="bg-dark-900 text-gray-300 rounded-xl p-6 code-font text-sm shadow-lg">
+                        <p class="text-gray-400 mb-2">// Langkah Memulai Server</p>
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Install XAMPP atau Laragon.</li>
+                            <li>Buka aplikasi Control Panel-nya.</li>
+                            <li>Klik <span class="text-green-400">Start All</span> (Pastikan Apache & MySQL hijau/berjalan).</li>
+                            <li>Buat folder baru di <span class="text-yellow-400">htdocs</span> atau <span class="text-yellow-400">www</span>.</li>
+                            <li>Buat file bernama <span class="text-blue-400">index.php</span>.</li>
+                            <li>Buka browser dan ketik alamat localhost.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: PHP BASIC -->
+            <section id="php-basic" class="fade-in hidden">
+                <header class="mb-8">
+                    <span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">Modul 3</span>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">Dasar Syntax PHP</h1>
+                    <p class="text-gray-600 mt-2 text-lg">Mulai menulis kode PHP pertama Anda.</p>
+                </header>
+
+                <div class="space-y-8">
+                    <!-- Basic Tag -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-xl font-bold mb-4">1. Tag Pembuka</h2>
+                        <p class="text-sm text-gray-600 mb-4">Semua kode PHP harus ditulis di dalam tag <code class="text-red-500 bg-red-50 px-1 rounded">&lt;?php ... ?&gt;</code>. Ekstensi file wajib <strong>.php</strong>.</p>
+                        
+                        <div class="relative group">
+                            <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
+                            <pre class="relative bg-dark-800 text-gray-300 p-4 rounded-lg overflow-x-auto code-font text-sm"><code>&lt;?php
+    <span class="text-gray-500">// Ini adalah komentar</span>
+    echo "Halo Dunia!"; 
+    <span class="text-gray-500">// echo digunakan untuk menampilkan teks ke layar</span>
+?&gt;</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Variables -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-xl font-bold mb-4">2. Variabel & Tipe Data</h2>
+                        <ul class="list-disc pl-5 mb-4 text-sm text-gray-600 space-y-1">
+                            <li>Diawali dengan tanda dollar <strong>$</strong>.</li>
+                            <li>Case sensitive ($Nama beda dengan $nama).</li>
+                            <li>Tidak perlu mendeklarasikan tipe data (Loose typing).</li>
+                        </ul>
+                        
+                        <pre class="bg-dark-800 text-gray-300 p-4 rounded-lg overflow-x-auto code-font text-sm"><code>&lt;?php
+    $nama = "Budi";       <span class="text-gray-500">// String</span>
+    $umur = 20;           <span class="text-gray-500">// Integer</span>
+    $tinggi = 170.5;      <span class="text-gray-500">// Float/Double</span>
+    $isStudent = true;    <span class="text-gray-500">// Boolean</span>
+
+    <span class="text-yellow-400">echo</span> "Nama saya $nama, umur $umur tahun.";
+    <span class="text-gray-500">// Output: Nama saya Budi, umur 20 tahun.</span>
+?&gt;</code></pre>
+                    </div>
+
+                    <!-- Concatenation -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-xl font-bold mb-4">3. Penggabungan String</h2>
+                        <p class="text-sm text-gray-600 mb-4">Di PHP, kita menggunakan titik (<strong>.</strong>) untuk menggabungkan string, bukan plus (+).</p>
+                        
+                        <pre class="bg-dark-800 text-gray-300 p-4 rounded-lg overflow-x-auto code-font text-sm"><code>&lt;?php
+    $depan = "Server";
+    $belakang = "Side";
+    
+    $gabung = $depan . " " . $belakang;
+    
+    echo $gabung; <span class="text-gray-500">// Output: Server Side</span>
+?&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+             <!-- SECTION: PHP LOGIC -->
+             <section id="php-logic" class="fade-in hidden">
+                <header class="mb-8">
+                    <span class="bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">Modul 4</span>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">Logika & Kendali</h1>
+                    <p class="text-gray-600 mt-2 text-lg">Membuat program berpikir dengan If/Else dan Perulangan.</p>
+                </header>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- If Else -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 h-full">
+                        <div class="flex items-center gap-2 mb-4">
+                            <i class="ph-fill ph-git-fork text-2xl text-purple-500"></i>
+                            <h2 class="text-xl font-bold">Pengkondisian (If/Else)</h2>
+                        </div>
+                        <pre class="bg-dark-800 text-gray-300 p-4 rounded-lg overflow-x-auto code-font text-xs h-64"><code>&lt;?php
+$nilai = 75;
+
+if ($nilai >= 80) {
+    echo "Nilai Anda A";
+} elseif ($nilai >= 70) {
+    echo "Nilai Anda B";
+} else {
+    echo "Nilai Anda C";
+}
+
+<span class="text-gray-500">// Output: Nilai Anda B</span>
+?&gt;</code></pre>
+                    </div>
+
+                    <!-- Loops -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 h-full">
+                        <div class="flex items-center gap-2 mb-4">
+                            <i class="ph-fill ph-arrows-clockwise text-2xl text-orange-500"></i>
+                            <h2 class="text-xl font-bold">Perulangan (Foreach)</h2>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-2">Paling sering digunakan untuk menampilkan data Array.</p>
+                        <pre class="bg-dark-800 text-gray-300 p-4 rounded-lg overflow-x-auto code-font text-xs h-56"><code>&lt;?php
+$buah = ["Apel", "Jeruk", "Mangga"];
+
+foreach ($buah as $b) {
+    echo "Saya suka $b <br>";
+}
+
+<span class="text-gray-500">/* Output:
+Saya suka Apel
+Saya suka Jeruk
+Saya suka Mangga */</span>
+?&gt;</code></pre>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-brand-600 rounded-xl p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-2">Siap untuk tantangan?</h3>
+                        <p class="text-brand-100">Uji pemahaman Anda tentang Environment dan PHP dasar.</p>
+                    </div>
+                    <button onclick="showSection('quiz')" class="bg-white text-brand-600 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition-colors shadow-lg">
+                        Mulai Kuis
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECTION: QUIZ -->
+            <section id="quiz" class="fade-in hidden">
+                <header class="mb-8 text-center">
+                    <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">Evaluasi</span>
+                    <h1 class="text-3xl font-bold text-gray-900 mt-2">Kuis Pemahaman</h1>
+                </header>
+
+                <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                    <!-- Quiz Container -->
+                    <div id="quiz-container" class="p-8">
+                        <!-- Progress -->
+                        <div class="w-full bg-gray-200 h-2 rounded-full mb-6">
+                            <div id="quiz-progress" class="bg-brand-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+
+                        <!-- Question Area -->
+                        <div id="question-area">
+                            <h3 id="question-text" class="text-xl font-bold mb-6 text-gray-800">Loading...</h3>
+                            <div id="options-area" class="space-y-3">
+                                <!-- Options injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Result Area (Hidden initially) -->
+                        <div id="result-area" class="hidden text-center py-8">
+                            <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="ph-fill ph-trophy text-4xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2">Kuis Selesai!</h3>
+                            <p class="text-gray-600 mb-6">Skor Anda: <span id="final-score" class="font-bold text-brand-600 text-xl">0</span> / 5</p>
+                            <button onclick="resetQuiz()" class="bg-brand-600 text-white px-6 py-2 rounded-lg hover:bg-brand-700">Ulangi Kuis</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-8 py-4 border-t border-gray-200 flex justify-between items-center" id="quiz-footer">
+                        <span class="text-sm text-gray-500">Pertanyaan <span id="current-q">1</span> dari <span id="total-q">5</span></span>
+                        <button id="next-btn" onclick="nextQuestion()" class="bg-gray-300 text-gray-500 px-4 py-2 rounded cursor-not-allowed" disabled>Lanjut</button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = ['intro', 'environment', 'php-basic', 'php-logic', 'quiz'];
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.add('hidden');
+                if(el) el.classList.remove('block');
+            });
+
+            // Show target section
+            const target = document.getElementById(sectionId);
+            if(target) {
+                target.classList.remove('hidden');
+                target.classList.add('block');
+                target.classList.add('fade-in');
+            }
+
+            // Update Active State on Sidebar
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.dataset.target === sectionId) {
+                    btn.classList.remove('text-gray-400', 'hover:bg-dark-800');
+                    btn.classList.add('bg-brand-600', 'text-white');
+                    // Exception for quiz button color
+                    if(sectionId === 'quiz') {
+                         btn.classList.remove('bg-brand-600', 'text-white');
+                         btn.classList.add('bg-yellow-400/20', 'text-yellow-400');
+                    }
+                } else {
+                    btn.classList.add('text-gray-400', 'hover:bg-dark-800');
+                    btn.classList.remove('bg-brand-600', 'text-white', 'bg-yellow-400/20', 'text-yellow-400');
+                }
+            });
+
+            // Close mobile menu if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if(!mobileMenu.classList.contains('hidden')) {
+                toggleMobileMenu();
+            }
+
+            // Scroll top
+            document.querySelector('main').scrollTop = 0;
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            
+            // Populate mobile nav if empty
+            const list = document.getElementById('mobile-nav-list');
+            if(list.children.length === 0) {
+                list.innerHTML = `
+                    <li><button onclick="showSection('intro')" class="w-full text-left p-3 text-white hover:bg-gray-800 rounded">Pengenalan</button></li>
+                    <li><button onclick="showSection('environment')" class="w-full text-left p-3 text-white hover:bg-gray-800 rounded">Environment</button></li>
+                    <li><button onclick="showSection('php-basic')" class="w-full text-left p-3 text-white hover:bg-gray-800 rounded">Dasar PHP</button></li>
+                    <li><button onclick="showSection('php-logic')" class="w-full text-left p-3 text-white hover:bg-gray-800 rounded">Logika PHP</button></li>
+                    <li><button onclick="showSection('quiz')" class="w-full text-left p-3 text-yellow-400 hover:bg-gray-800 rounded">Kuis</button></li>
+                `;
+            }
+        }
+
+        // --- Environment Tab Logic ---
+        function switchEnvTab(tab) {
+            const xamppContent = document.getElementById('content-xampp');
+            const laragonContent = document.getElementById('content-laragon');
+            const xamppBtn = document.getElementById('tab-btn-xampp');
+            const laragonBtn = document.getElementById('tab-btn-laragon');
+
+            if(tab === 'xampp') {
+                xamppContent.classList.remove('hidden');
+                laragonContent.classList.add('hidden');
+                
+                xamppBtn.classList.add('text-brand-600', 'border-brand-600', 'bg-brand-50/50');
+                xamppBtn.classList.remove('text-gray-500');
+                
+                laragonBtn.classList.remove('text-brand-600', 'border-brand-600', 'bg-brand-50/50');
+                laragonBtn.classList.add('text-gray-500');
+            } else {
+                laragonContent.classList.remove('hidden');
+                xamppContent.classList.add('hidden');
+
+                laragonBtn.classList.add('text-brand-600', 'border-brand-600', 'bg-brand-50/50');
+                laragonBtn.classList.remove('text-gray-500');
+
+                xamppBtn.classList.remove('text-brand-600', 'border-brand-600', 'bg-brand-50/50');
+                xamppBtn.classList.add('text-gray-500');
+            }
+        }
+
+        // --- Quiz Logic ---
+        const questions = [
+            {
+                q: "Apa kepanjangan dari PHP?",
+                a: ["Personal Home Page", "Private Hosting Page", "Hypertext Preprocessor", "Public Hyperlink Page"],
+                correct: 2
+            },
+            {
+                q: "Di folder manakah kita menyimpan file website pada XAMPP?",
+                a: ["C:/xampp/www", "C:/xampp/htdocs", "C:/xampp/public", "C:/xampp/html"],
+                correct: 1
+            },
+            {
+                q: "Simbol apa yang digunakan untuk membuat variabel di PHP?",
+                a: ["@", "#", "%", "$"],
+                correct: 3
+            },
+            {
+                q: "Bagaimana cara menampilkan teks ke layar di PHP?",
+                a: ["print_line", "echo", "console.log", "write"],
+                correct: 1
+            },
+            {
+                q: "Jika menggunakan Laragon, folder project disimpan di...",
+                a: ["htdocs", "public_html", "www", "sites"],
+                correct: 2
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+
+        function initQuiz() {
+            document.getElementById('total-q').innerText = questions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIdx];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('current-q').innerText = currentQuestionIdx + 1;
+            
+            // Update bar
+            const pct = ((currentQuestionIdx) / questions.length) * 100;
+            document.getElementById('quiz-progress').style.width = pct + "%";
+
+            const optionsDiv = document.getElementById('options-area');
+            optionsDiv.innerHTML = '';
+
+            q.a.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded border border-gray-200 hover:bg-brand-50 hover:border-brand-300 transition-all option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(idx, btn);
+                optionsDiv.appendChild(btn);
+            });
+
+            // Disable next button
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            nextBtn.classList.remove('bg-brand-600', 'text-white', 'hover:bg-brand-700');
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            // Disable all buttons
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const correctIndex = questions[currentQuestionIdx].correct;
+
+            if(selectedIndex === correctIndex) {
+                btnElement.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                btnElement.innerHTML += ' <i class="ph-fill ph-check-circle float-right text-xl"></i>';
+                score++;
+            } else {
+                btnElement.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                btnElement.innerHTML += ' <i class="ph-fill ph-x-circle float-right text-xl"></i>';
+                // Highlight correct one
+                allBtns[correctIndex].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+            }
+
+            // Enable next button
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            nextBtn.classList.add('bg-brand-600', 'text-white', 'hover:bg-brand-700');
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if(currentQuestionIdx < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('question-area').classList.add('hidden');
+            document.getElementById('quiz-footer').classList.add('hidden');
+            document.getElementById('result-area').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('quiz-progress').style.width = "100%";
+        }
+
+        function resetQuiz() {
+            currentQuestionIdx = 0;
+            score = 0;
+            document.getElementById('question-area').classList.remove('hidden');
+            document.getElementById('quiz-footer').classList.remove('hidden');
+            document.getElementById('result-area').classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Initialize
+        initQuiz();
+    </script>
+</body>
+</html>
